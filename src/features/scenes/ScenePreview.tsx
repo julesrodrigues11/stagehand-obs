@@ -6,6 +6,7 @@ import { useShowMode } from '../../store/showMode'
 import { GoLiveConfirm } from './GoLiveConfirm'
 import { PreviewFrame } from './ProgramPreview'
 import { useCanvasAspect, useSnapshots } from './useSnapshots'
+import { useScenesVisible } from '../../store/layout'
 
 const RATES = [1, 2, 5]
 
@@ -25,7 +26,8 @@ export function ScenePreview() {
   // A scene that was deleted (or renamed in OBS while we weren't looking) can't be shown.
   const scene = chosen && scenes.some((s) => s.sceneName === chosen) ? chosen : null
   const isLive = scene !== null && scene === programScene
-  const { frame, error } = useSnapshots(scene, open && scene !== null, rate)
+  const visible = useScenesVisible()
+  const { frame, error } = useSnapshots(scene, open && scene !== null && visible, rate)
 
   return (
     <div className={`preview preview--scene ${isLive ? 'is-live' : ''}`}>

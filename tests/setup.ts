@@ -7,6 +7,9 @@ import { useConnection } from '../src/store/connection'
 import { useHost } from '../src/store/host'
 import { useShowMode } from '../src/store/showMode'
 import { useScenePreview } from '../src/store/scenePreview'
+import { useLayout } from '../src/store/layout'
+import { resetScreen } from './screen'
+import { resetResumeForTests } from '../src/store/session'
 import { stopAllMocks } from './helpers'
 
 // The app asks for ./host.json at start-up (to see if it's hosted on the OBS PC). By default tests
@@ -34,6 +37,9 @@ afterEach(async () => {
   useHost.setState({ info: null, loaded: false })
   useShowMode.setState({ on: false })
   useScenePreview.setState({ scene: null, open: false, rate: 2 })
+  useLayout.setState({ tab: 'scenes' })
+  resetScreen()
+  resetResumeForTests()
 })
 
 // React warns when state changes outside its test helper `act()`. Here those changes come from

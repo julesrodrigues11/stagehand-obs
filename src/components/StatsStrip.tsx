@@ -61,6 +61,8 @@ function useObsStats() {
  */
 export function StatsStrip() {
   const reading = useObsStats()
+  // Touch screens have no hover tooltips, so a tap shows the details too.
+  const [open, setOpen] = useState(false)
   if (!reading) return null
   const { snap, health } = reading
   const s = snap.stats
@@ -84,7 +86,14 @@ export function StatsStrip() {
   const frameLevel = [health.render, health.encode].includes('bad') ? 'bad' : [health.render, health.encode].includes('warn') ? 'warn' : 'ok'
 
   return (
-    <div className={`stats stats--${health.overall}`} title={details} aria-label="OBS stats">
+    <button
+      type="button"
+      className={`stats stats--${health.overall}`}
+      title={details}
+      aria-label="OBS stats"
+      aria-expanded={open}
+      onClick={() => setOpen(!open)}
+    >
       {s.activeFps !== null && <span className={`stats__item stats--${frameLevel}`}>{fmt(s.activeFps)} fps</span>}
       {s.cpuUsage !== null && <span className="stats__item">CPU {fmt(s.cpuUsage)}%</span>}
       {health.disk !== 'ok' && <span className={`stats__item stats--${health.disk}`}>Disk {formatMb(s.availableDiskSpace)}</span>}
@@ -99,6 +108,7 @@ export function StatsStrip() {
         </span>
       )}
       {problems.length > 0 && <span className={`stats__item stats--${health.overall}`}>⚠ {problems.length === 1 ? problems[0] : `${problems.length} problems`}</span>}
-    </div>
+      {open && <span className="stats__details" role="status">{details}</span>}
+    </button>
   )
 }

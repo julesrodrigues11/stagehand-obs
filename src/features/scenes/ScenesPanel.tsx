@@ -5,6 +5,7 @@ import { NewScene } from './NewScene'
 import type { ScenesPanelState } from './panelState'
 import { ProgramPreview } from './ProgramPreview'
 import { ScenePreview } from './ScenePreview'
+import { useShowMode } from '../../store/showMode'
 import { filterScenes } from './rows'
 import { SceneSection } from './SceneSection'
 import { useCollapsed } from './useCollapsed'
@@ -16,6 +17,7 @@ import { useCollapsed } from './useCollapsed'
 export function ScenesPanel() {
   const scenes = useConnection((s) => s.scenes)
   const programScene = useConnection((s) => s.programScene)
+  const showMode = useShowMode((s) => s.on)
   const actionError = useConnection((s) => s.actionError)
   const clearActionError = useConnection((s) => s.clearActionError)
   const items = useScenes((s) => s.items)
@@ -80,6 +82,12 @@ export function ScenesPanel() {
       <ProgramPreview />
       <ScenePreview />
 
+      {showMode && programScene && (
+        <p className="note note--show" role="status">
+          Show mode: <strong>{programScene}</strong> and everything on air are protected. Turn show
+          mode off in the top bar to change them.
+        </p>
+      )}
       {actionError && (
         <p className="error" role="alert">
           {actionError} <button className="button--link" onClick={clearActionError}>Dismiss</button>

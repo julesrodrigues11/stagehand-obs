@@ -37,8 +37,11 @@ export function StatusBar() {
         {online && (
           <span className="muted">
             {settings.profileName && <strong className="statusbar__profile">{settings.profileName}</strong>}{' '}
-            {settings.host}:{settings.port}
-            {server && ` · OBS ${server.obsVersion} · ws ${server.obsWebSocketVersion}`}
+            {/* Address and versions are left out on narrow screens to save room. */}
+            <span className="topbar__details">
+              {settings.host}:{settings.port}
+              {server && ` · OBS ${server.obsVersion} · ws ${server.obsWebSocketVersion}`}
+            </span>
           </span>
         )}
         <span className={`status status--${status}`}>{LABELS[status]}</span>

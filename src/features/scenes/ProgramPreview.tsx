@@ -3,6 +3,7 @@ import { useConnection } from '../../store/connection'
 import { ChevronIcon } from '../../components/icons'
 import { STORAGE_KEYS, readString, writeString } from '../../lib/storage'
 import { useCanvasAspect, useSnapshots } from './useSnapshots'
+import { useScenesVisible } from '../../store/layout'
 
 /** Seconds between frames. Each frame is a JPEG encoded by OBS, so keep this modest. */
 const RATES = [0.5, 1, 2, 5]
@@ -12,7 +13,8 @@ export function ProgramPreview() {
   const programScene = useConnection((s) => s.programScene)
   const [open, setOpen] = useState(() => (readString(STORAGE_KEYS.previewOpen) ?? 'true') === 'true')
   const [rate, setRate] = useState(() => Number(readString(STORAGE_KEYS.previewRate) ?? '1') || 1)
-  const { frame, error } = useSnapshots(programScene, open, rate)
+  const visible = useScenesVisible() // paused while the Sources tab is shown instead
+  const { frame, error } = useSnapshots(programScene, open && visible, rate)
   const aspect = useCanvasAspect()
 
   function toggle() {

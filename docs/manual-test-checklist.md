@@ -16,6 +16,8 @@ Tick each item; note anything unexpected (and the OBS version) under *Findings* 
 - [ ] Close OBS while connected: the *Reconnecting* banner appears. Reopen OBS: the app
       reconnects by itself and the scenes reload.
 - [ ] Status bar shows the correct OBS and obs-websocket versions.
+- [ ] Press F5 while connected: Stagehand reconnects by itself. Press **Disconnect**, then F5: it
+      stays on the connection list.
 - [ ] Fresh browser (or a private window): the New connection form offers **Import file…**;
       importing an exported file closes the form and lists the connections.
 
@@ -104,6 +106,21 @@ Sources panel and compare with OBS's own Properties window.
 - [ ] With **both** previews open during a recording or stream, OBS's stats show no dropped or
       lagged frames.
 - [ ] *Go live* on the scene preview switches OBS (and asks first in show mode).
+
+## iPad (Safari)
+
+- [ ] Portrait: Scenes | Sources tabs; the live scene shows next to the tabs; nothing is cut off
+      on the right in either tab.
+- [ ] Rotate to landscape: both panels side by side; an open transform editor stays open.
+- [ ] Tapping a text field doesn't zoom the page; the on-screen keyboard's return key applies
+      single-line fields.
+- [ ] ⋯ on an item and on a scene shows its other actions; they work.
+- [ ] Show mode on: the note appears in the Scenes panel; protected controls are greyed out.
+- [ ] Tap the stats strip: its details appear.
+- [ ] Share → Add to Home Screen: Stagehand's icon and name; it opens full-screen and connects.
+- [ ] Lock the iPad for a minute, then unlock: Stagehand reconnects. After a longer sleep (the
+      page reloads), it reconnects by itself too, and show mode is still on.
+- [ ] Split View (Stagehand next to another app): the tabs are used, nothing is cut off.
 
 ## Hosting package (on the OBS PC)
 

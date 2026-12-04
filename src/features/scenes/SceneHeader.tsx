@@ -1,4 +1,7 @@
-import { ChevronIcon, ListIcon, MonitorIcon, PencilIcon, PlusIcon, TrashIcon } from '../../components/icons'
+import { useState } from 'react'
+import { ChevronIcon, ListIcon, MonitorIcon, MoreIcon, PencilIcon, PlusIcon, TrashIcon } from '../../components/icons'
+import { useNarrow, useTouch } from '../../lib/media'
+import { useLayout } from '../../store/layout'
 import { useConnection, type SceneInfo } from '../../store/connection'
 import { useProtection } from '../../store/live'
 import { useScenePreview } from '../../store/scenePreview'
@@ -30,8 +33,61 @@ export function SceneHeader({ scene, open, live, onToggle, ui }: Props) {
   const renaming = ui.renaming === name && !locked
   const canDelete = !live && !locked && sceneCount > 1
   const lockedTitle = 'Show mode: this scene is on air and protected'
+  const touch = useTouch()
+  const narrow = useNarrow()
+  const setTab = useLayout((st) => st.setTab)
+  const [more, setMore] = useState(false)
+
+  const actions = (
+    <>
+      <button
+        className={`icon-button ${renaming ? 'is-active' : 'is-off'}`}
+        onClick={() => ui.setRenaming(renaming ? null : name)}
+        disabled={locked}
+        title={locked ? lockedTitle : 'Rename this scene'}
+        data-label="Rename"
+      >
+        <PencilIcon />
+      </button>
+      <button
+        className={`icon-button ${ui.adding === name ? 'is-active' : 'is-off'}`}
+        onClick={() => ui.setAdding(ui.adding === name ? null : name)}
+        disabled={locked}
+        title={locked ? lockedTitle : 'Add a source to this scene'}
+        data-label="Add source"
+      >
+        <PlusIcon />
+      </button>
+      <button
+        className={`icon-button ${previewing ? 'is-active' : 'is-off'}`}
+        onClick={() => showPreview(name)}
+        title="Preview this scene (without putting it on air)"
+        data-label="Preview"
+      >
+        <MonitorIcon />
+      </button>
+      <button
+        className={`icon-button ${scope.mode === 'scene' && scope.scene === name ? 'is-active' : 'is-off'}`}
+        onClick={() => { setScope({ mode: 'scene', scene: name }); if (narrow) setTab('sources') }}
+        title="Show only this scene's sources in the Sources panel"
+        data-label="Its sources"
+      >
+        <ListIcon />
+      </button>
+      <button
+        className="icon-button icon-button--danger is-off"
+        onClick={() => ui.setConfirming(`scene:${name}`)}
+        disabled={!canDelete}
+        title={live ? 'This scene is live: switch to another scene before deleting it' : locked ? lockedTitle : sceneCount <= 1 ? 'OBS needs at least one scene' : 'Delete this scene'}
+        data-label="Delete"
+      >
+        <TrashIcon />
+      </button>
+    </>
+  )
 
   return (
+    <>
     <div className="scene__head">
       {renaming ? (
         <div className="scene__toggle scene__toggle--editing">
@@ -51,44 +107,16 @@ export function SceneHeader({ scene, open, live, onToggle, ui }: Props) {
           <span className="muted scene__count">{itemCount}</span>
         </button>
       )}
-      <button
-        className={`icon-button ${renaming ? 'is-active' : 'is-off'}`}
-        onClick={() => ui.setRenaming(renaming ? null : name)}
-        disabled={locked}
-        title={locked ? lockedTitle : 'Rename this scene'}
-      >
-        <PencilIcon />
-      </button>
-      <button
-        className={`icon-button ${ui.adding === name ? 'is-active' : 'is-off'}`}
-        onClick={() => ui.setAdding(ui.adding === name ? null : name)}
-        disabled={locked}
-        title={locked ? lockedTitle : 'Add a source to this scene'}
-      >
-        <PlusIcon />
-      </button>
-      <button
-        className={`icon-button ${previewing ? 'is-active' : 'is-off'}`}
-        onClick={() => showPreview(name)}
-        title="Preview this scene (without putting it on air)"
-      >
-        <MonitorIcon />
-      </button>
-      <button
-        className={`icon-button ${scope.mode === 'scene' && scope.scene === name ? 'is-active' : 'is-off'}`}
-        onClick={() => setScope({ mode: 'scene', scene: name })}
-        title="Show only this scene's sources in the Sources panel"
-      >
-        <ListIcon />
-      </button>
-      <button
-        className="icon-button icon-button--danger is-off"
-        onClick={() => ui.setConfirming(`scene:${name}`)}
-        disabled={!canDelete}
-        title={live ? 'This scene is live: switch to another scene before deleting it' : locked ? lockedTitle : sceneCount <= 1 ? 'OBS needs at least one scene' : 'Delete this scene'}
-      >
-        <TrashIcon />
-      </button>
+      {touch ? (
+        <button
+          className={`icon-button ${more ? 'is-active' : 'is-off'}`}
+          onClick={() => setMore(!more)}
+          aria-expanded={more}
+          title={`More actions for ${name}`}
+        >
+          <MoreIcon />
+        </button>
+      ) : actions}
       {live ? (
         <span className="badge badge--live">LIVE</span>
       ) : (
@@ -102,5 +130,7 @@ export function SceneHeader({ scene, open, live, onToggle, ui }: Props) {
         </button>
       )}
     </div>
+    {touch && more && <div className="scene__more">{actions}</div>}
+    </>
   )
 }

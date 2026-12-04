@@ -326,9 +326,73 @@ fieldset.srow__panel:disabled { opacity: 0.6; }
 .preview--scene > .confirm { margin: 6px; }
 
 /* ---------- OBS stats strip (top bar) ---------- */
-.stats { display: flex; align-items: center; gap: 12px; margin: 0 auto 0 24px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; cursor: default; font-variant-numeric: tabular-nums; }
+.stats { position: relative; display: flex; align-items: center; gap: 12px; margin: 0 auto 0 24px; padding: 0; background: none; border: 0; font: inherit; font-size: 0.8rem; color: var(--muted); white-space: nowrap; min-width: 0; cursor: pointer; font-variant-numeric: tabular-nums; text-align: left; }
 .stats__item { display: inline-flex; align-items: center; gap: 5px; }
 .stats__out { color: var(--text); font-weight: 600; }
 .stats__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
 .stats__item.stats--warn { color: #f5a524; font-weight: 600; }
 .stats__item.stats--bad { color: var(--live); font-weight: 600; }
+
+.stats__details { position: absolute; top: 100%; left: 0; z-index: 20; margin-top: 8px; padding: 8px 12px; white-space: pre-line; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-weight: 400; line-height: 1.5; box-shadow: 0 6px 20px #0008; }
+
+/* ---------- show-mode note ---------- */
+.note { margin: 0 0 10px; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; }
+.note--show { background: #f5a5241a; border: 1px solid #f5a52466; color: #f7c66d; }
+
+/* ---------- tablets: tabs, wrapping, touch ---------- */
+/* Full height that follows Safari's toolbars, and room for the iPad's rounded corners/home bar. */
+.app { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.topbar { flex-wrap: wrap; gap: 6px 12px; }
+.topbar__right { flex-wrap: wrap; }
+.panel__head { flex-wrap: wrap; }
+
+/* Scenes | Sources tabs (narrow screens, e.g. an iPad in portrait). */
+.tabs { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--border); }
+.tabs__list { display: flex; gap: 4px; }
+.tabs__tab { padding: 8px 20px; background: transparent; border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+.tabs__tab.is-active { color: var(--text); background: var(--panel); border-color: #7c9cff; }
+.tabs__live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs__protected { display: inline-flex; color: #f5a524; }
+.panels--tabbed { grid-template-columns: minmax(0, 1fr); }
+.panels--tabbed[data-tab='scenes'] > .sources,
+.panels--tabbed[data-tab='sources'] > .scenes { display: none; }
+.panels--tabbed > .panel { border-right: none; }
+@media (max-width: 1100px) {
+  .topbar__details { display: none; }
+  .stats { margin-left: 8px; }
+}
+
+/* Sources rows wrap onto two lines when their panel is narrow: name, LIVE and actions first,
+   the fields underneath. Depends on the panel's width, not the screen's. */
+.sources { container-type: inline-size; }
+@container (max-width: 1000px) {
+  .stable { display: block; }
+  .stable__head { display: none; }
+  .stable .srow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; }
+  .srow__name { order: 0; flex: 1 1 auto; }
+  .srow__actions { order: 1; }
+  .srow__cells > * { order: 2; }
+  .srow__cells > :first-child { flex: 1 1 100%; min-width: 0; }
+  .srow__panel, .srow__error { order: 3; flex-basis: 100%; }
+}
+
+/* The ⋯ rows under items and scene headers (touch screens). */
+.item__more, .scene__more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 8px 10px; }
+.scene__more { padding: 6px 10px 10px; border-bottom: 1px solid var(--border); }
+.item__more .icon-button[data-label], .scene__more .icon-button[data-label] { width: auto; padding: 0 12px; gap: 6px; border-color: var(--border); }
+.item__more .icon-button[data-label]::after, .scene__more .icon-button[data-label]::after { content: attr(data-label); font-size: 0.85rem; }
+
+/* Fingers: bigger targets, nothing that only appears on hover, and 16px text in fields so
+   iPadOS doesn't zoom in when one is tapped. */
+@media (pointer: coarse) {
+  button, .chip, .button--small, select { min-height: 40px; touch-action: manipulation; }
+  .icon-button { width: 40px; height: 40px; }
+  .order-button { min-width: 40px; height: 40px; }
+  .item__order { opacity: 1; }
+  .item { min-height: 48px; }
+  .scene__toggle { min-height: 44px; }
+  .tabs__tab { min-height: 44px; }
+  input:not([type='checkbox']), select, textarea, .field { font-size: 16px; }
+  input[type='checkbox'] { width: 22px; height: 22px; }
+  .stats { min-height: 0; }
+}

@@ -55,6 +55,7 @@ It is **not a replacement for OBS**. More specialist work is still done in OBS i
 - [Running from source](#running-from-source)
 - [Connecting](#connecting)
 - [Using the app](#using-the-app)
+  - [On an iPad](#on-an-ipad)
   - [OBS stats](#obs-stats)
   - [Program preview](#program-preview)
   - [Scene preview](#scene-preview)
@@ -105,6 +106,8 @@ It is **not a replacement for OBS**. More specialist work is still done in OBS i
 - Raw settings view (`{ }`) for every source, including types without an editor
 
 **General**
+- Works on an **iPad** in portrait (Scenes | Sources tabs) and landscape (side by side), with
+  finger-sized controls; can be added to the home screen to open full-screen like an app
 - **OBS stats** in the top bar: FPS, CPU, stream and recording time, with warnings for skipped
   or dropped frames and low disk space
 - Saved connections (name, address, port, optional saved password), with **export and import**
@@ -297,7 +300,7 @@ Open <http://localhost:5173> in your browser.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server on this machine only |
-| `npm run host` | Development server that other machines on the LAN can open at `http://<this-pc-ip>:5173` |
+| `npm run host` | Development server that other devices on the LAN can open too, e.g. an iPad ([see below](#trying-it-on-an-ipad-while-developing)) |
 | `npm run build` | Builds a static copy into `dist/` |
 | `npm run preview` | Serves the built `dist/` folder locally to check it |
 | `npm run lint` | Lints the source code |
@@ -306,6 +309,20 @@ Open <http://localhost:5173> in your browser.
 | `npm run test:watch` | Re-runs the tests whenever you save a file |
 | `npm run package` | Builds and assembles the hosting package in `release/` |
 | `npm run serve` | Serves the built `dist/` with the host server at `http://localhost:8080` |
+
+### Trying it on an iPad while developing
+
+1. Run `npm run host`. Vite prints a **Network** address, e.g. `http://192.168.1.42:5173`.
+   (The first time, Windows may ask whether Node.js can use the network: allow it on **Private**
+   networks.)
+2. Open that address in Safari on the iPad (same network as the PC). Code changes appear on the
+   iPad straight away.
+3. Connect to OBS with the **OBS PC's IP address**, not `localhost` (on the iPad, `localhost`
+   means the iPad itself). The iPad's browser has its own saved connections: type one in, or
+   **Import** a file exported on the PC (AirDrop or email it across).
+
+To try the built version instead (closer to the real thing, and needed for Add to Home Screen),
+run `npm run build` then `npm run serve`, and open `http://<this-pc-ip>:8080` on the iPad.
 
 `dist/` is a self-contained static site with relative paths, so any web server can host it.
 The included host server adds the "same PC" connection default and update-friendly caching.
@@ -328,6 +345,17 @@ The first screen is your list of **saved connections**.
 - **Connect** connects using that saved connection.
 - **Edit** updates the address, port or password, for example if the OBS PC's IP changes.
 - **Delete** removes it after a confirmation.
+
+### Resuming after a reload
+
+If the page is reloaded or closed while connected (a refresh, a browser crash, or an iPad that
+reloaded the page after sleeping), Stagehand **reconnects to the same connection by itself** the
+next time it loads. This only happens:
+
+- when you didn't press **Disconnect**: pressing it means the next load waits on the connection
+  list;
+- for connections whose password is saved: one that asks for its password each time waits for
+  you to choose it.
 
 ### Sharing connections (Export / Import)
 
@@ -365,6 +393,51 @@ itself (after 1, 2, 5, then every 10 seconds). A wrong password is not retried.
 ## Using the app
 
 The screen has two panels: **Scenes** on the left, **Sources** on the right.
+
+### On an iPad
+
+Open the same address in Safari (for example `http://192.168.1.50:8080` when hosted on the OBS
+PC). Stagehand adapts to the screen:
+
+<img src="docs/images/ipad.png" alt="Stagehand on an iPad in portrait: the Scenes tab with the live preview and scenes (left), and the Sources tab with each source on two lines (right)" width="720">
+
+- **Portrait** (or any window narrower than 1,100 px, such as Split View): **Scenes** and
+  **Sources** become **tabs**. The live scene's name stays visible next to the tabs, with a
+  padlock when show mode is on. The previews pause while the Sources tab is shown. Tapping
+  *Its sources* on a scene switches to the Sources tab.
+- **Landscape**: the two panels sit side by side, as on a computer.
+- **Touch controls** (any touch screen): buttons are finger-sized. On each item and scene, the
+  less frequent actions (order, transform, remove; rename, add source, preview, delete) are
+  behind a **⋯** button, so names have room and a stray tap is less likely. The eye, padlock and
+  **Go live** stay one tap away.
+- When a panel is narrow, each **Sources** row wraps onto two lines: name, **LIVE** and actions
+  first, then its fields.
+- Touch screens have no hover tooltips, so **tap the stats strip** for its details. In show mode
+  a note at the top of the Scenes panel says what's protected.
+- Rotating the iPad switches layout straight away, keeping open editors and anything you're
+  typing.
+
+**Add to Home Screen** (optional): with Stagehand open in Safari, tap the **Share** button (the
+square with an arrow pointing up, next to the address bar), scroll down the list and tap **Add to
+Home Screen**, then **Add**. If it isn't in the list, scroll to the bottom and tap **Edit
+Actions…** to add it. Stagehand then opens full-screen from its own icon, without Safari's
+address bar. The home-screen version keeps its **own** saved connections, separate from
+Safari's, so the first time, **Export** them in Safari and **Import** them there (or set them up
+again).
+
+**During a show:**
+
+- Set *Settings → Display & Brightness → Auto-Lock* to **Never** and keep the iPad plugged in.
+  When the screen locks, iPadOS pauses Safari and the connection to OBS drops. Stagehand
+  reconnects when you unlock it; after a longer sleep iPadOS may reload the page, and Stagehand
+  then [resumes the connection](#resuming-after-a-reload) by itself. (Web pages can only keep the
+  screen awake over HTTPS, which a local network setup doesn't have.)
+- Show mode is remembered, so it's still on after a reload.
+
+iPadOS doesn't ask for permission before Stagehand connects to OBS. If it can't reach OBS from
+the iPad but works from a computer, check the iPad is on the same network as the OBS PC (not a
+guest network), and that *Settings → Privacy & Security → Local Network* hasn't been turned off
+for Safari.
 
 ### OBS stats
 
@@ -621,13 +694,14 @@ protects what's on air from accidental clicks, but lets you keep preparing the n
 
 ## What the app stores
 
-Everything is kept in **this browser's local storage** on the controller PC; nothing is sent
+Everything is kept in **this browser's local storage** on the controller (PC or iPad); nothing is sent
 anywhere except to OBS.
 
 | Item | Notes |
 |---|---|
 | Saved connections | Name, address, port; password only if you ticked *Save password* |
-| Interface choices | Collapsed scenes, previews (open, rate, chosen scene), aspect lock, source scope and type filter, show mode |
+| Current connection | Which connection is in use, so a reload can [resume it](#resuming-after-a-reload); forgotten when you press **Disconnect** |
+| Interface choices | Collapsed scenes, previews (open, rate, chosen scene), aspect lock, source scope and type filter, show mode, panel tab |
 
 Saved connections are per browser; use **Export** / **Import** to move them to another
 computer. Clearing the browser's site data removes everything.
@@ -684,9 +758,9 @@ Found a security problem? Please report it privately, as described in [SECURITY.
   no request for either). New scenes appear where OBS puts them.
 - Editors exist for Browser, Media, Image, Image Slideshow and Text sources. Other types can be
   viewed (raw settings), added as existing sources and deleted, but not edited.
-- Desktop-first layout; phones are not a target yet. Below roughly 1,200 px of window width,
-  the right-hand columns of the Sources tables and the transform crop fields can be pushed out
-  of view.
+- Designed for computers and iPads ([see above](#on-an-ipad)). **Phones** get the same narrow
+  layout and work, but aren't specially designed for yet: fine for Go live, show/hide and quick
+  edits, cramped for long URLs and transforms.
 
 ---
 

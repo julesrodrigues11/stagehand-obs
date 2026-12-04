@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { ConfirmStrip } from '../../components/ConfirmStrip'
-import { EyeIcon, EyeOffIcon, LockIcon, TransformIcon, TrashIcon, UnlockIcon } from '../../components/icons'
+import { useTouch } from '../../lib/media'
+import { EyeIcon, EyeOffIcon, LockIcon, MoreIcon, TransformIcon, TrashIcon, UnlockIcon } from '../../components/icons'
 import { kindLabel } from '../../obs/kinds'
 import { useInputs } from '../../store/inputs'
 import { containersOf, useProtection } from '../../store/live'
@@ -20,6 +22,34 @@ export function ItemRow({ row, ui }: { row: Row; ui: ScenesPanelState }) {
   const editing = ui.openEditors.has(key)
   const onAir = useProtection().sceneLocked(container) // show mode: in the live scene
   const onAirTitle = 'Show mode: this scene is on air and protected'
+  // On touch screens, order/transform/delete sit behind a ⋯ button: names keep their room and
+  // the finger-sized buttons don't crowd each other.
+  const touch = useTouch()
+  const [more, setMore] = useState(false)
+
+  const actions = (
+    <>
+      <OrderButtons container={container} itemId={item.id} locked={item.locked || onAir} />
+      <button
+        className={`icon-button ${editing ? 'is-active' : 'is-off'}`}
+        onClick={() => ui.toggleEditor(key)}
+        aria-expanded={editing}
+        title={editing ? 'Close transform' : 'Edit transform'}
+        data-label="Transform"
+      >
+        <TransformIcon />
+      </button>
+      <button
+        className="icon-button icon-button--danger is-off"
+        onClick={() => ui.setConfirming(`item:${key}`)}
+        disabled={onAir}
+        title={onAir ? onAirTitle : 'Remove or delete…'}
+        data-label="Remove"
+      >
+        <TrashIcon />
+      </button>
+    </>
+  )
 
   return (
     <li className={`item-wrap ${editing ? 'is-editing' : ''}`}>
@@ -43,24 +73,18 @@ export function ItemRow({ row, ui }: { row: Row; ui: ScenesPanelState }) {
         >
           {item.locked ? <LockIcon /> : <UnlockIcon />}
         </button>
-        <OrderButtons container={container} itemId={item.id} locked={item.locked || onAir} />
-        <button
-          className={`icon-button ${editing ? 'is-active' : 'is-off'}`}
-          onClick={() => ui.toggleEditor(key)}
-          aria-expanded={editing}
-          title={editing ? 'Close transform' : 'Edit transform'}
-        >
-          <TransformIcon />
-        </button>
-        <button
-          className="icon-button icon-button--danger is-off"
-          onClick={() => ui.setConfirming(`item:${key}`)}
-          disabled={onAir}
-          title={onAir ? onAirTitle : 'Remove or delete…'}
-        >
-          <TrashIcon />
-        </button>
+        {touch ? (
+          <button
+            className={`icon-button ${more ? 'is-active' : 'is-off'}`}
+            onClick={() => setMore(!more)}
+            aria-expanded={more}
+            title={`More actions for ${item.sourceName}`}
+          >
+            <MoreIcon />
+          </button>
+        ) : actions}
       </div>
+      {touch && more && <div className="item__more" style={indent(depth, 42)}>{actions}</div>}
 
       {ui.confirming === `item:${key}` && !onAir && (
         <div style={indent(depth)}>

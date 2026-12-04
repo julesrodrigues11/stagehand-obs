@@ -12,6 +12,7 @@ const app = join(base, 'app')
 mkdirSync(join(app, 'assets'), { recursive: true })
 writeFileSync(join(app, 'index.html'), '<!doctype html><title>Stagehand</title>')
 writeFileSync(join(app, 'assets', 'index-abc123.js'), 'console.log(1)')
+writeFileSync(join(app, 'manifest.webmanifest'), '{"name":"Stagehand"}')
 writeFileSync(join(base, 'secret.txt'), 'do not serve')
 
 const server = createAppServer({ dir: app, version: '1.2.3', obsHost: 'same', obsPort: 4455 })
@@ -35,6 +36,11 @@ describe('serving the app', () => {
     const res = await fetch(`${url}/assets/index-abc123.js`)
     expect(res.headers.get('content-type')).toBe('text/javascript; charset=utf-8')
     expect(res.headers.get('cache-control')).toContain('immutable')
+  })
+
+  test('the web app manifest (Add to Home Screen) has its proper type', async () => {
+    const res = await fetch(`${url}/manifest.webmanifest`)
+    expect(res.headers.get('content-type')).toBe('application/manifest+json; charset=utf-8')
   })
 
   test('host.json tells the app it is hosted, with version and OBS details', async () => {

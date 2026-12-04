@@ -1,19 +1,26 @@
 import { useEffect } from 'react'
 import { useConnection } from './store/connection'
 import { loadHostInfo } from './store/host'
+import { resumeSession } from './store/session'
 import { StatusBar } from './components/StatusBar'
 import { ConnectForm } from './components/ConnectForm'
 import { ScenesPanel } from './features/scenes/ScenesPanel'
 import { SourcesPanel } from './features/sources/SourcesPanel'
+import { PanelTabs } from './components/PanelTabs'
+import { useNarrow } from './lib/media'
+import { useLayout } from './store/layout'
 
 export default function App() {
   const status = useConnection((s) => s.status)
   const server = useConnection((s) => s.server)
   const error = useConnection((s) => s.error)
+  const narrow = useNarrow() // e.g. an iPad in portrait: one panel at a time, chosen with tabs
+  const tab = useLayout((s) => s.tab)
 
   // Find out whether we're served by the host server (e.g. on the OBS PC).
   useEffect(() => {
     void loadHostInfo()
+    resumeSession() // reconnect if the page was reloaded while connected
   }, [])
 
   // Keep showing the (stale) panels while reconnecting, with a banner on top.
@@ -36,10 +43,14 @@ export default function App() {
       )}
 
       {showPanels ? (
-        <main className="panels">
-          <ScenesPanel />
-          <SourcesPanel />
-        </main>
+        <>
+          {narrow && <PanelTabs />}
+          {/* Both panels stay mounted when tabbed, so open editors and typed text survive a tab switch. */}
+          <main className={`panels ${narrow ? 'panels--tabbed' : ''}`} data-tab={narrow ? tab : undefined}>
+            <ScenesPanel />
+            <SourcesPanel />
+          </main>
+        </>
       ) : (
         <main className="center">
           <ConnectForm />

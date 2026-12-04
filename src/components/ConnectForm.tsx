@@ -5,13 +5,7 @@ import { EyeIcon, EyeOffIcon } from './icons'
 import { SettingsTransfer } from './SettingsTransfer'
 import { useImportConnections } from './useImportConnections'
 import { newProfileId, useProfiles, type Profile } from '../store/profiles'
-
-/** Connect using a saved profile. `password` overrides the stored one (for profiles that don't save it). */
-async function connectProfile(p: Profile, password: string) {
-  useConnection.getState().setSettings({ host: p.host.trim(), port: p.port, password, profileId: p.id, profileName: p.name })
-  useProfiles.getState().markUsed(p.id)
-  await useConnection.getState().connect()
-}
+import { connectProfile } from '../store/session'
 
 const blankProfile = (): Profile => ({ id: newProfileId(), name: '', host: '', port: 4455, password: '', savePassword: true })
 

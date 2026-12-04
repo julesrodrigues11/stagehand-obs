@@ -10,6 +10,25 @@ section when a release is made (see "Releasing" in the README).
 
 ## [Unreleased]
 
+### Added
+
+- **iPad support**, in portrait and landscape. On narrow screens (an iPad in portrait, Split
+  View, a narrow window) the panels become **Scenes | Sources tabs**, with the live scene always
+  shown; previews pause while the Sources tab is open. Sources rows wrap onto two lines when
+  their panel is narrow.
+- **Touch-friendly controls**: finger-sized buttons, less frequent actions behind a **⋯** button
+  on each item and scene (with text labels), tap the stats strip for details, and a note
+  explaining what show mode protects.
+- **Resume after a reload**: if the page is reloaded or closed while connected (a refresh, or an
+  iPad reloading it after sleep), Stagehand reconnects to the same connection by itself. Not
+  after pressing Disconnect, and only for connections with a saved password.
+- **Add to Home Screen**: a web app manifest and icons, so Stagehand opens full-screen from the
+  iPad's home screen.
+
+### Fixed
+
+- Narrow desktop windows no longer push Sources columns out of view.
+
 ## [0.5.0] - 2026-11-27
 
 ### Added

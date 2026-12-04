@@ -22,6 +22,8 @@ export const STORAGE_KEYS = {
   scenePreview: 'obs-web-controller:scene-preview',
   scenePreviewOpen: 'obs-web-controller:scene-preview-open',
   scenePreviewRate: 'obs-web-controller:scene-preview-rate',
+  panelTab: 'obs-web-controller:panel-tab',
+  resume: 'obs-web-controller:resume',
 } as const
 
 export function readString(key: string): string | null {
